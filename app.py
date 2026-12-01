@@ -98,12 +98,30 @@ if date_col:
 else:
     st.info('A submission date column is needed for this chart.')
 
-st.subheader('Visualization 3: Scale of reported breaches')
-if count_col:
-    valid = work[work['_affected'].notna()]
-    st.plotly_chart(px.histogram(valid, x='_affected', nbins=30, title='Distribution of individuals affected', labels={'_affected':'Individuals affected'}), use_container_width=True)
+st.subheader('Visualization 3: Heat Map of Breaches by State')
+
+if state_col:
+    state_counts = (
+        work[state_col]
+        .value_counts()
+        .reset_index()
+    )
+
+    state_counts.columns = ['State', 'Reports']
+
+    fig = px.choropleth(
+        state_counts,
+        locations='State',
+        locationmode='USA-states',
+        color='Reports',
+        scope='usa',
+        color_continuous_scale='Reds',
+        title='Healthcare Breach Reports by State'
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
 else:
-    st.info('An Individuals Affected column is needed for this chart.')
+    st.info('A State column is needed for this visualization.')
 
 st.subheader('Explore records')
 st.dataframe(work.drop(columns=[c for c in ['_date','_year','_affected'] if c in work], errors='ignore'), use_container_width=True)
